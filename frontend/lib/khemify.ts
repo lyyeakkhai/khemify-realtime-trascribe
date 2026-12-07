@@ -260,6 +260,9 @@ export function formatLanguageRouteCompact(source: SourceLang, target: TargetLan
   return `${s}→${t}`;
 }
 
+const DEFAULT_PROD_API_URL = "https://khemify-realtime-trascribe-production.up.railway.app";
+const DEFAULT_PROD_WS_URL = "wss://khemify-realtime-trascribe-production.up.railway.app";
+
 export function getApiBaseUrl(): string {
   const configured = (
     process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE
@@ -270,7 +273,10 @@ export function getApiBaseUrl(): string {
   if (typeof window !== "undefined") {
     const proto = window.location.protocol;
     const host = window.location.hostname;
-    return `${proto}//${host}:8080`;
+    if (host === "localhost" || host === "127.0.0.1") {
+      return `${proto}//${host}:8080`;
+    }
+    return DEFAULT_PROD_API_URL;
   }
   return "http://localhost:8080";
 }
@@ -291,7 +297,10 @@ export function getWsBaseUrl(): string {
   if (typeof window !== "undefined") {
     const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
     const host = window.location.hostname;
-    return `${wsProto}//${host}:8080`;
+    if (host === "localhost" || host === "127.0.0.1") {
+      return `${wsProto}//${host}:8080`;
+    }
+    return DEFAULT_PROD_WS_URL;
   }
   return "ws://localhost:8080";
 }
