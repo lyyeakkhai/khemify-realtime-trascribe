@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 
 const NAV_LINKS = [
   { href: "/", label: "Overview" },
@@ -61,23 +62,47 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link
-              href="/dictionary"
-              className="hidden min-h-[40px] items-center rounded-full px-3.5 text-[13px] font-semibold text-[#4A3A68] transition-colors hover:text-[#1E0240] lg:inline-flex"
-            >
-              Dictionary
-            </Link>
-            <Link
-              href="/studio"
-              className="inline-flex min-h-[42px] items-center rounded-full px-4 sm:px-5 text-[13px] font-bold text-[#1E0240] transition-transform active:scale-[0.98]"
-              style={{
-                backgroundColor: "var(--desk-gold)",
-                border: "1px solid #1E0240",
-                boxShadow: "0 6px 18px rgba(242, 184, 75, 0.34)",
-              }}
-            >
-              Open Live Studio
-            </Link>
+            <Show when="signed-out">
+              <SignInButton>
+                <button
+                  type="button"
+                  className="hidden min-h-[40px] cursor-pointer items-center rounded-full px-3.5 text-[13px] font-semibold text-[#4A3A68] transition-colors hover:bg-[#ECE3FA]/70 hover:text-[#1E0240] sm:inline-flex"
+                >
+                  Sign in
+                </button>
+              </SignInButton>
+              <SignUpButton>
+                <button
+                  type="button"
+                  className="inline-flex min-h-[42px] cursor-pointer items-center rounded-full px-4 sm:px-5 text-[13px] font-bold text-[#1E0240] transition-transform active:scale-[0.98]"
+                  style={{
+                    backgroundColor: "var(--desk-gold)",
+                    border: "1px solid #1E0240",
+                    boxShadow: "0 6px 18px rgba(242, 184, 75, 0.34)",
+                  }}
+                >
+                  Get started
+                </button>
+              </SignUpButton>
+            </Show>
+
+            <Show when="signed-in">
+              <Link
+                href="/studio"
+                className="inline-flex min-h-[42px] items-center rounded-full px-4 sm:px-5 text-[13px] font-bold text-[#1E0240] transition-transform active:scale-[0.98]"
+                style={{
+                  backgroundColor: "var(--desk-gold)",
+                  border: "1px solid #1E0240",
+                  boxShadow: "0 6px 18px rgba(242, 184, 75, 0.34)",
+                }}
+              >
+                Open Live Studio
+              </Link>
+              <div className="flex items-center pl-1">
+                <UserButton />
+              </div>
+            </Show>
+
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
@@ -133,6 +158,31 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
               >
                 Dictionary
               </Link>
+              <Show when="signed-out">
+                <div
+                  className="mt-2 flex items-center gap-2 pt-3"
+                  style={{ borderTop: "1px solid rgba(30, 2, 64, 0.08)" }}
+                >
+                  <SignInButton>
+                    <button
+                      type="button"
+                      onClick={() => setMenuOpen(false)}
+                      className="desk-btn desk-btn-outline flex-1 rounded-full"
+                    >
+                      Sign in
+                    </button>
+                  </SignInButton>
+                  <SignUpButton>
+                    <button
+                      type="button"
+                      onClick={() => setMenuOpen(false)}
+                      className="desk-btn desk-btn-gold flex-1 rounded-full"
+                    >
+                      Get started
+                    </button>
+                  </SignUpButton>
+                </div>
+              </Show>
             </nav>
           </div>
         )}

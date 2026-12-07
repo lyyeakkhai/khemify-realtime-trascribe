@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { auth } from "@clerk/nextjs/server";
 import { CaptureDesk } from "@/components/CaptureDesk";
 
 async function CaptureRoomResolver({
@@ -6,6 +7,7 @@ async function CaptureRoomResolver({
 }: {
   params: Promise<{ roomId: string }>;
 }) {
+  await auth.protect();
   const { roomId } = await params;
   return <CaptureDesk roomId={decodeURIComponent(roomId)} />;
 }

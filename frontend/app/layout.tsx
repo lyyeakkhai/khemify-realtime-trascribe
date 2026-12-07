@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { ClerkProvider } from "@clerk/nextjs";
 import { Figtree, Inter, JetBrains_Mono, Kantumruy_Pro, Source_Serif_4 } from "next/font/google";
+import { khemifyClerkAppearance } from "@/lib/clerk-appearance";
 import "./globals.css";
 
 const figtree = Figtree({
@@ -52,7 +54,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${figtree.variable} ${kantumruyPro.variable} ${inter.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <ClerkProvider
+          appearance={khemifyClerkAppearance}
+          signInUrl="/sign-in"
+          signUpUrl="/sign-up"
+          signInFallbackRedirectUrl="/studio"
+          signUpFallbackRedirectUrl="/studio"
+        >
+          {children}
+        </ClerkProvider>
+      </body>
     </html>
   );
 }

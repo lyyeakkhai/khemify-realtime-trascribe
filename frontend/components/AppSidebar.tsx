@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 import {
   BookIcon,
   CheckIcon,
@@ -199,60 +200,121 @@ export function AppSidebar({
         </nav>
       </div>
 
-      {/* Compact Setup Readiness Card */}
-      <div
-        className="hidden flex-col gap-3 rounded-[12px] p-4 lg:flex"
-        style={{
-          backgroundColor: "var(--desk-white)",
-          border: "1px solid var(--desk-rule)",
-        }}
-      >
-        <div className="flex items-center justify-between text-[13px] font-semibold">
-          <span>Workspace setup</span>
-          <span className="kh-tabular text-[11px]" style={{ color: "var(--desk-violet-deep)" }}>
-            {doneCount}/{checklist.length}
-          </span>
-        </div>
-
+      {/* Account & Setup Readiness Footer */}
+      <div className="flex flex-col gap-3">
         <div
-          className="h-1.5 w-full overflow-hidden rounded-full"
-          style={{ backgroundColor: "var(--desk-rule)" }}
+          className="flex items-center justify-between gap-2 rounded-[12px] px-3 py-2.5"
+          style={{
+            backgroundColor: "var(--desk-white)",
+            border: "1px solid var(--desk-rule)",
+          }}
         >
-          <div
-            className="h-full rounded-full transition-all duration-200"
-            style={{
-              width: `${(doneCount / checklist.length) * 100}%`,
-              backgroundColor: "var(--desk-violet)",
-            }}
-          />
+          <Show when="signed-in">
+            <UserButton
+              showName
+              appearance={{
+                elements: {
+                  rootBox: { width: "100%" },
+                  userButtonTrigger: {
+                    width: "100%",
+                    justifyContent: "flex-start",
+                    padding: "2px 4px",
+                    borderRadius: "8px",
+                  },
+                  userButtonBox: {
+                    flexDirection: "row-reverse",
+                    justifyContent: "flex-end",
+                    gap: "10px",
+                    width: "100%",
+                  },
+                  userButtonOuterIdentifier: {
+                    color: "#1E0240",
+                    fontSize: "13px",
+                    fontWeight: 600,
+                    paddingLeft: 0,
+                  },
+                },
+              }}
+            />
+          </Show>
+
+          <Show when="signed-out">
+            <div className="flex w-full items-center gap-2">
+              <SignInButton>
+                <button
+                  type="button"
+                  className="desk-btn desk-btn-outline flex-1 min-h-[36px] px-2.5 text-[12px]"
+                >
+                  Sign in
+                </button>
+              </SignInButton>
+              <SignUpButton>
+                <button
+                  type="button"
+                  className="desk-btn desk-btn-primary flex-1 min-h-[36px] px-2.5 text-[12px]"
+                >
+                  Sign up
+                </button>
+              </SignUpButton>
+            </div>
+          </Show>
         </div>
 
-        <ul className="flex flex-col gap-2.5 pt-0.5 text-[13px]">
-          {checklist.map((item) => (
-            <li key={item.label} className="flex items-center gap-2.5">
-              <span
-                className="grid h-4 w-4 shrink-0 place-items-center rounded-full"
-                style={
-                  item.done
-                    ? {
-                        backgroundColor: "var(--desk-violet-deep)",
-                        color: "#FFFFFF",
-                      }
-                    : {
-                        border: "1.5px solid var(--desk-rule-strong)",
-                        color: "transparent",
-                      }
-                }
-                aria-hidden="true"
-              >
-                <CheckIcon size={10} />
-              </span>
-              <span style={{ color: item.done ? "var(--desk-ink)" : "var(--desk-muted)" }}>
-                {item.label}
-              </span>
-            </li>
-          ))}
-        </ul>
+        {/* Compact Setup Readiness Card */}
+        <div
+          className="hidden flex-col gap-3 rounded-[12px] p-4 lg:flex"
+          style={{
+            backgroundColor: "var(--desk-white)",
+            border: "1px solid var(--desk-rule)",
+          }}
+        >
+          <div className="flex items-center justify-between text-[13px] font-semibold">
+            <span>Workspace setup</span>
+            <span className="kh-tabular text-[11px]" style={{ color: "var(--desk-violet-deep)" }}>
+              {doneCount}/{checklist.length}
+            </span>
+          </div>
+
+          <div
+            className="h-1.5 w-full overflow-hidden rounded-full"
+            style={{ backgroundColor: "var(--desk-rule)" }}
+          >
+            <div
+              className="h-full rounded-full transition-all duration-200"
+              style={{
+                width: `${(doneCount / checklist.length) * 100}%`,
+                backgroundColor: "var(--desk-violet)",
+              }}
+            />
+          </div>
+
+          <ul className="flex flex-col gap-2.5 pt-0.5 text-[13px]">
+            {checklist.map((item) => (
+              <li key={item.label} className="flex items-center gap-2.5">
+                <span
+                  className="grid h-4 w-4 shrink-0 place-items-center rounded-full"
+                  style={
+                    item.done
+                      ? {
+                          backgroundColor: "var(--desk-violet-deep)",
+                          color: "#FFFFFF",
+                        }
+                      : {
+                          border: "1.5px solid var(--desk-rule-strong)",
+                          color: "transparent",
+                        }
+                  }
+                  aria-hidden="true"
+                >
+                  <CheckIcon size={10} />
+                </span>
+                <span style={{ color: item.done ? "var(--desk-ink)" : "var(--desk-muted)" }}>
+                  {item.label}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </aside>
   );
