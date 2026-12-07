@@ -40,7 +40,7 @@ type Config struct {
 // If a local .env file exists in the working directory, missing env vars are populated from it.
 func Load() Config {
 	loadDotEnv(".env")
-	originsRaw := getEnv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
+	originsRaw := getEnv("CORS_ORIGINS", "https://khemify-realtime-trascribe.vercel.app,https://*.vercel.app,http://localhost:3000,http://127.0.0.1:3000")
 	var origins []string
 	for _, o := range strings.Split(originsRaw, ",") {
 		o = strings.TrimSpace(o)
