@@ -281,18 +281,32 @@ export function getApiBaseUrl(): string {
   return "http://localhost:8080";
 }
 
+function normalizeWsUrl(raw: string): string {
+  const cleaned = raw.trim().replace(/\/+$/, "");
+  if (/^wss?:\/\//i.test(cleaned)) {
+    if (typeof window !== "undefined" && window.location.protocol === "https:" && /^ws:\/\//i.test(cleaned)) {
+      return cleaned.replace(/^ws:/i, "wss:");
+    }
+    return cleaned;
+  }
+  if (/^https?:\/\//i.test(cleaned)) {
+    return cleaned.replace(/^https:/i, "wss:").replace(/^http:/i, "ws:");
+  }
+  return `wss://${cleaned}`;
+}
+
 export function getWsBaseUrl(): string {
   const configured = (
     process.env.NEXT_PUBLIC_WS_URL || process.env.NEXT_PUBLIC_WS_BASE
   )?.trim();
   if (configured) {
-    return configured.replace(/\/+$/, "");
+    return normalizeWsUrl(configured);
   }
   const apiUrl = (
     process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE
   )?.trim();
   if (apiUrl) {
-    return apiUrl.replace(/^https:/i, "wss:").replace(/^http:/i, "ws:").replace(/\/+$/, "");
+    return normalizeWsUrl(apiUrl);
   }
   if (typeof window !== "undefined") {
     const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";

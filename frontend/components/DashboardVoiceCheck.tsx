@@ -45,8 +45,13 @@ export function DashboardVoiceCheck({
   const streamRef = useRef<MediaStream | null>(null);
   const rmsRef = useRef<number>(0);
   const liveRef = useRef<boolean>(false);
+  const onSessionActivityRef = useRef(onSessionActivity);
 
-  const stopTest = useCallback(async () => {
+  useEffect(() => {
+    onSessionActivityRef.current = onSessionActivity;
+  }, [onSessionActivity]);
+
+  const stopTest = useCallback(async (notifyParent = false) => {
     liveRef.current = false;
     rmsRef.current = 0;
 
@@ -55,6 +60,7 @@ export function DashboardVoiceCheck({
         if (wsRef.current.readyState === WebSocket.OPEN) {
           wsRef.current.send(JSON.stringify({ type: "control", action: "stop" }));
         }
+        wsRef.current.onerror = null;
         wsRef.current.onclose = null;
         wsRef.current.close();
       } catch {
@@ -86,12 +92,14 @@ export function DashboardVoiceCheck({
     }
 
     setStatus("idle");
-    onSessionActivity?.();
-  }, [onSessionActivity]);
+    if (notifyParent) {
+      onSessionActivityRef.current?.();
+    }
+  }, []);
 
   useEffect(() => {
     return () => {
-      void stopTest();
+      void stopTest(false);
     };
   }, [stopTest]);
 
@@ -120,14 +128,12 @@ export function DashboardVoiceCheck({
     setRoomId(testRoom);
 
     try {
-      await createSession({
-        room_id: testRoom,
-        title: "Dashboard Live Voice Check",
-        platform: "in_room",
-        glossary,
-        source_lang: sourceLang,
-        target_lang: targetLang,
-      });
+      // Create AudioContext synchronously inside the user click gesture (critical for Safari).
+      const audioCtx = new AudioContext();
+      audioCtxRef.current = audioCtx;
+      if (audioCtx.state === "suspended") {
+        void audioCtx.resume();
+      }
 
       const micStream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -140,8 +146,6 @@ export function DashboardVoiceCheck({
       });
       streamRef.current = micStream;
 
-      const audioCtx = new AudioContext();
-      audioCtxRef.current = audioCtx;
       if (audioCtx.state === "suspended") {
         await audioCtx.resume();
       }
@@ -161,12 +165,24 @@ export function DashboardVoiceCheck({
       worklet.connect(silent);
       silent.connect(audioCtx.destination);
 
-      const ws = new WebSocket(getIngestWsUrl(testRoom));
+      await createSession({
+        room_id: testRoom,
+        title: "Dashboard Live Voice Check",
+        platform: "in_room",
+        glossary,
+        source_lang: sourceLang,
+        target_lang: targetLang,
+      });
+
+      const wsUrl = getIngestWsUrl(testRoom);
+      const ws = new WebSocket(wsUrl);
       ws.binaryType = "arraybuffer";
       wsRef.current = ws;
 
       ws.onopen = () => {
+        if (wsRef.current !== ws) return;
         liveRef.current = true;
+        setError(null);
         setStatus("live");
         ws.send(
           JSON.stringify({
@@ -199,7 +215,7 @@ export function DashboardVoiceCheck({
                 if (exists) return prev;
                 return [msg, ...prev].slice(0, 4);
               });
-              onSessionActivity?.();
+              onSessionActivityRef.current?.();
             }
           }
         } catch {
@@ -208,13 +224,16 @@ export function DashboardVoiceCheck({
       };
 
       ws.onerror = () => {
-        setError("Could not connect to live transcription WebSocket.");
+        if (wsRef.current !== ws) return;
+        setError(`Could not connect to live transcription WebSocket (${wsUrl}).`);
       };
 
-      ws.onclose = () => {
-        if (liveRef.current) {
-          void stopTest();
+      ws.onclose = (ev) => {
+        if (wsRef.current !== ws) return;
+        if (!liveRef.current && ev.code !== 1000) {
+          setError(`Live transcription WebSocket closed (${ev.code}) for ${wsUrl}.`);
         }
+        void stopTest(false);
       };
 
       worklet.port.onmessage = (event: MessageEvent<{ pcm: ArrayBuffer; rms: number }>) => {
@@ -225,7 +244,7 @@ export function DashboardVoiceCheck({
         }
       };
     } catch (err) {
-      await stopTest();
+      await stopTest(false);
       setError(
         err instanceof Error
           ? err.message
@@ -312,7 +331,7 @@ export function DashboardVoiceCheck({
           ) : (
             <button
               type="button"
-              onClick={() => void stopTest()}
+              onClick={() => void stopTest(true)}
               className="inline-flex min-h-[40px] items-center gap-2 rounded-[8px] px-4 text-[13px] font-semibold text-white transition-colors"
               style={{ backgroundColor: "var(--desk-red)" }}
             >
