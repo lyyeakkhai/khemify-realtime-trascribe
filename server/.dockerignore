@@ -1,0 +1,7 @@
+data/
+bin/
+asr_veaja/
+.env
+.env.*
+*.log
+.DS_Store

@@ -1,5 +1,5 @@
-import { SessionLauncher } from "@/components/SessionLauncher";
+import { HomeLanding } from "@/components/landing/HomeLanding";
 
 export default function HomePage() {
-  return <SessionLauncher />;
+  return <HomeLanding />;
 }

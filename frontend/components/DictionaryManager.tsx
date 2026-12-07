@@ -96,7 +96,7 @@ export function DictionaryManager() {
                 </p>
               </div>
               <Link
-                href="/"
+                href="/studio"
                 className="desk-btn desk-btn-gold min-h-[40px] px-4 text-[13px]"
                 style={{ minHeight: 40 }}
               >

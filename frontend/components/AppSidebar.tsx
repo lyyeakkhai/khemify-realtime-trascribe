@@ -53,7 +53,7 @@ export function AppSidebar({
       <div className="flex flex-col gap-4">
         {/* Authentic Khemify Brand Lockup */}
         <div className="flex flex-col gap-3 px-2 pt-0.5">
-          <Link href="/" className="flex items-center gap-2.5" title="Khemify Live Home">
+          <Link href="/" className="flex items-center gap-2.5" title="Khemify Live Website">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/brand/app-icon.png"
@@ -95,7 +95,7 @@ export function AppSidebar({
         {/* Primary Workspace Navigation */}
         <nav aria-label="Primary navigation" className="flex flex-row gap-1 overflow-x-auto lg:flex-col">
           <Link
-            href="/"
+            href="/studio"
             className="flex min-h-[40px] shrink-0 items-center gap-2.5 rounded-[8px] px-3 text-[14px] transition-colors duration-120 hover:bg-[#ECE3FA]"
             style={{
               backgroundColor: activeNav === "home" ? "var(--desk-nav-hover)" : "transparent",
@@ -104,7 +104,7 @@ export function AppSidebar({
             }}
           >
             <HomeGridIcon size={16} />
-            <span>Home</span>
+            <span>Studio</span>
           </Link>
 
           <Link

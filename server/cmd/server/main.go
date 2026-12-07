@@ -72,6 +72,7 @@ func main() {
 	}
 
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /", srv.handleHealth)
 	mux.HandleFunc("GET /healthz", srv.handleHealth)
 	mux.HandleFunc("GET /api/dictionary", srv.handleGetDictionary)
 	mux.HandleFunc("PUT /api/dictionary", srv.handlePutDictionary)
@@ -139,9 +140,20 @@ func (s *Server) isOriginAllowed(origin string) bool {
 		if allowed == "*" || strings.EqualFold(allowed, origin) {
 			return true
 		}
+		if strings.HasPrefix(allowed, "https://*.") && strings.HasPrefix(origin, "https://") {
+			suffix := strings.TrimPrefix(allowed, "https://*")
+			if strings.HasSuffix(strings.ToLower(origin), strings.ToLower(suffix)) {
+				return true
+			}
+		}
+		if allowed == "chrome-extension://*" && strings.HasPrefix(origin, "chrome-extension://") {
+			return true
+		}
 	}
-	// Always allow localhost / 127.0.0.1 dev ports for local testing.
-	if strings.HasPrefix(origin, "http://localhost:") || strings.HasPrefix(origin, "http://127.0.0.1:") {
+	// Always allow localhost / 127.0.0.1 dev ports and local Chrome extension captures.
+	if strings.HasPrefix(origin, "http://localhost:") ||
+		strings.HasPrefix(origin, "http://127.0.0.1:") ||
+		strings.HasPrefix(origin, "chrome-extension://") {
 		return true
 	}
 	return false

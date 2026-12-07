@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Kantumruy_Pro, Source_Serif_4 } from "next/font/google";
+import { Figtree, Inter, JetBrains_Mono, Kantumruy_Pro, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
+
+const figtree = Figtree({
+  variable: "--font-display",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+});
 
 const kantumruyPro = Kantumruy_Pro({
   variable: "--font-kantumruy",
@@ -31,8 +38,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Khemify Live",
-  description: "Real-time Khmer–English live subtitle studio and meeting transcripts.",
+  title: "Khemify Live — Real-Time Khmer–English Meeting Subtitles",
+  description:
+    "Capture live Khmer–English code-switched speech from your mic or Google Meet, stream bilingual captions in under 800 ms, and export timestamped .srt transcripts.",
   icons: {
     icon: "/brand/favicon.png",
   },
@@ -42,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${kantumruyPro.variable} ${inter.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${figtree.variable} ${kantumruyPro.variable} ${inter.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
