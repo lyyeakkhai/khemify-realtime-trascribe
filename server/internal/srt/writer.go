@@ -244,12 +244,17 @@ func RenderSRT(dataDir, roomID string, bilingual bool) ([]byte, error) {
 		return nil, os.ErrNotExist
 	}
 
+	return RenderFromSegments(segments, bilingual), nil
+}
+
+// RenderFromSegments renders a UTF-8 BOM SubRip payload from an in-memory or database segment list.
+func RenderFromSegments(segments []FinalSegment, bilingual bool) []byte {
 	var buf bytes.Buffer
 	buf.Write(utf8BOM)
 	for i, seg := range segments {
 		buf.WriteString(FormatBlock(i+1, seg, bilingual))
 	}
-	return buf.Bytes(), nil
+	return buf.Bytes()
 }
 
 // ReadSegments reads all persisted FinalSegments from a room's .jsonl file.

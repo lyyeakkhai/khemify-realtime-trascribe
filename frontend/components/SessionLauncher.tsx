@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppSidebar } from "@/components/AppSidebar";
+import { DashboardVoiceCheck } from "@/components/DashboardVoiceCheck";
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -384,6 +385,18 @@ export function SessionLauncher() {
                 {errorMsg}
               </div>
             )}
+
+            {/* Instant Real-Voice Live Transcription Test on Dashboard */}
+            <DashboardVoiceCheck
+              sourceLang={prefs.sourceLang}
+              targetLang={prefs.targetLang}
+              glossary={dictionaryToGlossaryString(prefs.dictionary)}
+              asrProvider={dashboard?.asr_provider}
+              gatewayOnline={gatewayOnline}
+              onSessionActivity={() => {
+                void refreshSummary();
+              }}
+            />
 
             {/* User's Meetings, Rooms & Transcript Data */}
             <section className="flex flex-col gap-4 pt-1">

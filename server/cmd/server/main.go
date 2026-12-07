@@ -17,6 +17,7 @@ import (
 
 	"khemify-live/internal/asr"
 	"khemify-live/internal/config"
+	"khemify-live/internal/db"
 	"khemify-live/internal/hub"
 	"khemify-live/internal/protocol"
 	"khemify-live/internal/srt"
@@ -26,6 +27,7 @@ import (
 type Server struct {
 	cfg        config.Config
 	hub        *hub.Hub
+	dbStore    *db.Store
 	asrProv    asr.Provider
 	translator translate.Translator
 	startedAt  time.Time
@@ -83,10 +85,20 @@ func main() {
 		tr = translate.NewMockTranslator()
 	}
 
-	h := hub.NewHub(cfg, asrProv, tr)
+	dbStore, err := db.Open(context.Background(), cfg.DatabaseURL, cfg.DirectURL)
+	if err != nil {
+		log.Printf("[db] postgres connection failed (falling back to local disk): %v", err)
+		dbStore = nil
+	} else if dbStore != nil {
+		log.Printf("[db] connected to Supabase Postgres and verified minimal schema (sessions, transcript_cues, workspace_dictionary)")
+		defer dbStore.Close()
+	}
+
+	h := hub.NewHubWithDB(cfg, asrProv, tr, dbStore)
 	srv := &Server{
 		cfg:        cfg,
 		hub:        h,
+		dbStore:    dbStore,
 		asrProv:    asrProv,
 		translator: tr,
 		startedAt:  time.Now(),
@@ -181,8 +193,13 @@ func (s *Server) isOriginAllowed(origin string) bool {
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, _ *http.Request) {
+	dbStatus := "disk"
+	if s.dbStore != nil {
+		dbStatus = "postgres"
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"status":         "ok",
+		"database":       dbStatus,
 		"asr_provider":   s.asrProv.Name(),
 		"translator":     s.translator.Name(),
 		"vad_enabled":    s.cfg.VADEnabled,
@@ -294,7 +311,7 @@ func (s *Server) handleExportSRT(w http.ResponseWriter, r *http.Request) {
 		bilingual = false
 	}
 
-	data, err := srt.RenderSRT(s.cfg.DataDir, roomID, bilingual)
+	data, err := s.hub.RenderSRT(roomID, bilingual)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			writeJSON(w, http.StatusNotFound, map[string]string{"error": "no finalized subtitles recorded for this room yet"})

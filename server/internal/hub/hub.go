@@ -1,26 +1,31 @@
 package hub
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"log"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
 	"sync"
+	"time"
 
 	"khemify-live/internal/asr"
 	"khemify-live/internal/config"
+	"khemify-live/internal/db"
 	"khemify-live/internal/protocol"
 	"khemify-live/internal/srt"
 	"khemify-live/internal/translate"
 )
 
-// Hub stores active in-memory rooms and manages on-disk meeting metadata and dictionary persistence.
+// Hub stores active in-memory rooms and manages Postgres + on-disk meeting metadata and dictionary persistence.
 type Hub struct {
 	cfg        config.Config
 	asrProv    asr.Provider
 	translator translate.Translator
+	dbStore    *db.Store
 	dict       *DictionaryStore
 
 	mu    sync.RWMutex
@@ -28,11 +33,16 @@ type Hub struct {
 }
 
 func NewHub(cfg config.Config, asrProv asr.Provider, tr translate.Translator) *Hub {
+	return NewHubWithDB(cfg, asrProv, tr, nil)
+}
+
+func NewHubWithDB(cfg config.Config, asrProv asr.Provider, tr translate.Translator, dbStore *db.Store) *Hub {
 	return &Hub{
 		cfg:        cfg,
 		asrProv:    asrProv,
 		translator: tr,
-		dict:       NewDictionaryStore(cfg.DataDir),
+		dbStore:    dbStore,
+		dict:       NewDictionaryStore(cfg.DataDir, dbStore),
 		rooms:      make(map[string]*Room),
 	}
 }
@@ -90,7 +100,7 @@ func (h *Hub) CreateOrUpdate(roomID, title, platform, glossary, sourceLang, targ
 		return existing, nil
 	}
 
-	room, err := NewRoom(id, title, platform, glossary, sourceLang, targetLang, h.cfg, h.asrProv, h.translator)
+	room, err := NewRoom(id, title, platform, glossary, sourceLang, targetLang, h.cfg, h.asrProv, h.translator, h.dbStore)
 	if err != nil {
 		h.mu.Unlock()
 		return nil, err
@@ -135,10 +145,46 @@ func (h *Hub) DeleteSession(roomID string) {
 		room.Shutdown()
 	}
 
+	if h.dbStore != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		if err := h.dbStore.DeleteSession(ctx, id); err != nil {
+			log.Printf("[db] delete session %s error: %v", id, err)
+		}
+		cancel()
+	}
+
 	sessionsDir := filepath.Join(h.cfg.DataDir, "sessions")
 	_ = os.Remove(filepath.Join(sessionsDir, id+".meta.json"))
 	_ = os.Remove(filepath.Join(sessionsDir, id+".jsonl"))
 	_ = os.Remove(filepath.Join(sessionsDir, id+".srt"))
+}
+
+// RenderSRT builds a UTF-8 BOM .srt file from local disk or Postgres cues.
+func (h *Hub) RenderSRT(roomID string, bilingual bool) ([]byte, error) {
+	id := srt.SanitizeRoomID(strings.TrimSpace(roomID))
+	if data, err := srt.RenderSRT(h.cfg.DataDir, id, bilingual); err == nil {
+		return data, nil
+	}
+	if h.dbStore != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		rows, err := h.dbStore.ListSessionCues(ctx, id)
+		cancel()
+		if err == nil && len(rows) > 0 {
+			segs := make([]srt.FinalSegment, 0, len(rows))
+			for _, r := range rows {
+				segs = append(segs, srt.FinalSegment{
+					SegmentID:      r.SegmentID,
+					Speaker:        r.Speaker,
+					SourceText:     r.SourceText,
+					TranslatedText: r.TranslatedText,
+					StartMS:        r.StartMS,
+					EndMS:          r.EndMS,
+				})
+			}
+			return srt.RenderFromSegments(segs, bilingual), nil
+		}
+	}
+	return nil, os.ErrNotExist
 }
 
 // GetTranscript loads the complete cue list and metadata for a room from memory + disk.
@@ -167,6 +213,36 @@ func (h *Hub) GetTranscript(roomID string) (protocol.SessionTranscriptResponse, 
 
 	jsonlPath := filepath.Join(h.cfg.DataDir, "sessions", id+".jsonl")
 	segs, err := srt.ReadSegments(jsonlPath)
+	if (err != nil || len(segs) == 0) && h.dbStore != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		if row, found, dbErr := h.dbStore.GetSession(ctx, id); dbErr == nil && found {
+			hasMeta = true
+			if resp.Title == "" {
+				resp.Title = row.Title
+			}
+			resp.Platform = normalizePlatform(row.Platform)
+			resp.SourceLang = translate.NormalizeSourceLang(row.SourceLang)
+			resp.TargetLang = translate.NormalizeTargetLang(row.TargetLang)
+			if resp.Glossary == "" {
+				resp.Glossary = row.Glossary
+			}
+		}
+		if dbCues, dbErr := h.dbStore.ListSessionCues(ctx, id); dbErr == nil && len(dbCues) > 0 {
+			segs = make([]srt.FinalSegment, 0, len(dbCues))
+			for _, c := range dbCues {
+				segs = append(segs, srt.FinalSegment{
+					SegmentID:      c.SegmentID,
+					Speaker:        c.Speaker,
+					SourceText:     c.SourceText,
+					TranslatedText: c.TranslatedText,
+					StartMS:        c.StartMS,
+					EndMS:          c.EndMS,
+				})
+			}
+			err = nil
+		}
+		cancel()
+	}
 	if err != nil {
 		if os.IsNotExist(err) && (hasMeta || resp.Title != "") {
 			return resp, nil
@@ -200,7 +276,62 @@ func (h *Hub) ListSummaries() protocol.DashboardSummary {
 	byID := make(map[string]*protocol.SessionSummary)
 	sessionsDir := filepath.Join(h.cfg.DataDir, "sessions")
 
-	// 1. Scan persisted metadata files first (<roomId>.meta.json)
+	// 0. Load persisted sessions + cues from Supabase Postgres first (when connected)
+	if h.dbStore != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		dbSessions, err := h.dbStore.ListSessions(ctx, 100)
+		if err == nil {
+			for _, row := range dbSessions {
+				summary := &protocol.SessionSummary{
+					RoomID:     row.RoomID,
+					Title:      row.Title,
+					Platform:   normalizePlatform(row.Platform),
+					Status:     protocol.StatusEnded,
+					SourceLang: translate.NormalizeSourceLang(row.SourceLang),
+					TargetLang: translate.NormalizeTargetLang(row.TargetLang),
+					Glossary:   row.Glossary,
+					CreatedTS:  row.CreatedTS,
+					UpdatedTS:  row.UpdatedTS,
+					RecentCues: []protocol.CueSummary{},
+				}
+				if dbCues, cErr := h.dbStore.ListSessionCues(ctx, row.RoomID); cErr == nil && len(dbCues) > 0 {
+					var words int
+					var durMS int64
+					cues := make([]protocol.CueSummary, 0, len(dbCues))
+					for _, c := range dbCues {
+						words += len(strings.Fields(c.TranslatedText))
+						if c.EndMS > durMS {
+							durMS = c.EndMS
+						}
+						cues = append(cues, protocol.CueSummary{
+							SegmentID:      c.SegmentID,
+							SourceText:     c.SourceText,
+							TranslatedText: c.TranslatedText,
+							StartMS:        c.StartMS,
+							EndMS:          c.EndMS,
+						})
+					}
+					if len(cues) > 8 {
+						cues = cues[len(cues)-8:]
+					}
+					for i, j := 0, len(cues)-1; i < j; i, j = i+1, j-1 {
+						cues[i], cues[j] = cues[j], cues[i]
+					}
+					summary.LineCount = len(dbCues)
+					summary.WordCount = words
+					summary.DurationMS = durMS
+					summary.SRTReady = true
+					summary.RecentCues = cues
+				}
+				byID[row.RoomID] = summary
+			}
+		} else {
+			log.Printf("[db] list sessions fallback to disk: %v", err)
+		}
+		cancel()
+	}
+
+	// 1. Scan persisted metadata files (<roomId>.meta.json)
 	if entries, err := os.ReadDir(sessionsDir); err == nil {
 		for _, entry := range entries {
 			if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".meta.json") {

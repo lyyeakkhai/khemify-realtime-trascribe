@@ -11,6 +11,8 @@ import (
 type Config struct {
 	Port        string
 	DataDir     string
+	DatabaseURL string
+	DirectURL   string
 	CORSOrigins []string
 
 	ASRProvider    string
@@ -50,6 +52,8 @@ func Load() Config {
 	return Config{
 		Port:        getEnv("PORT", "8080"),
 		DataDir:     getEnv("DATA_DIR", "./data"),
+		DatabaseURL: getEnv("DATABASE_URL", ""),
+		DirectURL:   getEnv("DIRECT_URL", ""),
 		CORSOrigins: origins,
 
 		ASRProvider:     strings.ToLower(getEnv("ASR_PROVIDER", "auto")),

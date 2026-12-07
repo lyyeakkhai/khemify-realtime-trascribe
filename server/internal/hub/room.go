@@ -11,6 +11,7 @@ import (
 
 	"khemify-live/internal/asr"
 	"khemify-live/internal/config"
+	"khemify-live/internal/db"
 	"khemify-live/internal/protocol"
 	"khemify-live/internal/srt"
 	"khemify-live/internal/translate"
@@ -29,6 +30,7 @@ type Room struct {
 	cfg        config.Config
 	asrProv    asr.Provider
 	translator translate.Translator
+	dbStore    *db.Store
 	srtWriter  *srt.Writer
 	vadGate    *vad.EnergyGate
 	ctxRing    *translate.ContextRing
@@ -71,7 +73,7 @@ type Room struct {
 	finalWG            sync.WaitGroup
 }
 
-func NewRoom(id, title, platform, glossary, sourceLang, targetLang string, cfg config.Config, asrProv asr.Provider, tr translate.Translator) (*Room, error) {
+func NewRoom(id, title, platform, glossary, sourceLang, targetLang string, cfg config.Config, asrProv asr.Provider, tr translate.Translator, dbStore *db.Store) (*Room, error) {
 	writer, err := srt.NewWriter(cfg.DataDir, id)
 	if err != nil {
 		return nil, err
@@ -119,6 +121,7 @@ func NewRoom(id, title, platform, glossary, sourceLang, targetLang string, cfg c
 		cfg:        cfg,
 		asrProv:    asrProv,
 		translator: tr,
+		dbStore:    dbStore,
 		srtWriter:  writer,
 		vadGate:    vad.NewEnergyGate(cfg.VADEnabled, cfg.VADThresholdDB, cfg.VADPreRollMS, cfg.VADHangoverMS),
 		ctxRing:    translate.NewContextRing(3),
@@ -138,7 +141,8 @@ func NewRoom(id, title, platform, glossary, sourceLang, targetLang string, cfg c
 }
 
 func (r *Room) persistMetaLocked() {
-	saveRoomMeta(r.cfg.DataDir, RoomMeta{
+	nowMS := time.Now().UnixMilli()
+	meta := RoomMeta{
 		RoomID:     r.id,
 		Title:      r.title,
 		Platform:   r.platform,
@@ -146,8 +150,28 @@ func (r *Room) persistMetaLocked() {
 		SourceLang: r.sourceLang,
 		TargetLang: r.targetLang,
 		CreatedTS:  r.createdAt.UnixMilli(),
-		UpdatedTS:  time.Now().UnixMilli(),
-	})
+		UpdatedTS:  nowMS,
+	}
+	saveRoomMeta(r.cfg.DataDir, meta)
+	if r.dbStore != nil {
+		row := db.SessionRow{
+			RoomID:     meta.RoomID,
+			Title:      meta.Title,
+			Platform:   meta.Platform,
+			Glossary:   meta.Glossary,
+			SourceLang: meta.SourceLang,
+			TargetLang: meta.TargetLang,
+			CreatedTS:  meta.CreatedTS,
+			UpdatedTS:  meta.UpdatedTS,
+		}
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			if err := r.dbStore.UpsertSession(ctx, row); err != nil {
+				log.Printf("[db:%s] upsert session error: %v", row.RoomID, err)
+			}
+		}()
+	}
 }
 
 func (r *Room) ID() string {
@@ -702,6 +726,7 @@ func (r *Room) handleFinalChunk(ctx context.Context, chunk asr.Chunk, prevTransl
 
 	r.mu.Lock()
 	r.finalCount++
+	seqNum := r.finalCount
 	r.replayHistory = append(r.replayHistory, finalMsg)
 	if len(r.replayHistory) > 3 {
 		r.replayHistory = r.replayHistory[len(r.replayHistory)-3:]
@@ -716,6 +741,26 @@ func (r *Room) handleFinalChunk(ctx context.Context, chunk asr.Chunk, prevTransl
 		StartMS:        chunk.StartMS,
 		EndMS:          chunk.EndMS,
 	})
+
+	if r.dbStore != nil {
+		cueRow := db.CueRow{
+			RoomID:         r.id,
+			SegmentID:      chunk.SegmentID,
+			Seq:            seqNum,
+			Speaker:        chunk.Speaker,
+			SourceText:     chunk.Text,
+			TranslatedText: translated,
+			StartMS:        chunk.StartMS,
+			EndMS:          chunk.EndMS,
+		}
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			if err := r.dbStore.InsertCue(ctx, cueRow); err != nil {
+				log.Printf("[db:%s] insert cue error: %v", cueRow.RoomID, err)
+			}
+		}()
+	}
 
 	r.broadcastSubtitle(finalMsg)
 	log.Printf("[pipeline:%s] final %s | asr=%dms ttft=%dms total=%dms | %q -> %q",

@@ -1,13 +1,16 @@
 package hub
 
 import (
+	"context"
 	"encoding/json"
+	"log"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"time"
 
+	"khemify-live/internal/db"
 	"khemify-live/internal/protocol"
 	"khemify-live/internal/srt"
 )
@@ -76,19 +79,31 @@ func loadRoomMeta(dataDir, roomID string) (RoomMeta, bool) {
 	return m, true
 }
 
-// DictionaryStore persists the workspace-wide user dictionary to <dataDir>/dictionary.json.
-// Starts empty (zero hardcoded sample terms) until the user adds their own terms.
+// DictionaryStore persists the workspace-wide user dictionary to Postgres (when configured)
+// and <dataDir>/dictionary.json. Starts empty until the user adds their own terms.
 type DictionaryStore struct {
-	mu   sync.RWMutex
-	path string
-	data protocol.DictionaryPayload
+	mu      sync.RWMutex
+	path    string
+	dbStore *db.Store
+	data    protocol.DictionaryPayload
 }
 
-func NewDictionaryStore(dataDir string) *DictionaryStore {
+func NewDictionaryStore(dataDir string, dbStore *db.Store) *DictionaryStore {
 	_ = os.MkdirAll(dataDir, 0o755)
 	s := &DictionaryStore{
-		path: filepath.Join(dataDir, "dictionary.json"),
-		data: protocol.DictionaryPayload{Terms: []string{}},
+		path:    filepath.Join(dataDir, "dictionary.json"),
+		dbStore: dbStore,
+		data:    protocol.DictionaryPayload{Terms: []string{}},
+	}
+	if dbStore != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		terms, updatedTS, err := dbStore.GetDictionary(ctx)
+		cancel()
+		if err == nil {
+			s.data = protocol.DictionaryPayload{Terms: terms, UpdatedTS: updatedTS}
+			return s
+		}
+		log.Printf("[db] load dictionary fallback to disk: %v", err)
 	}
 	if raw, err := os.ReadFile(s.path); err == nil {
 		var loaded protocol.DictionaryPayload
@@ -141,9 +156,16 @@ func (s *DictionaryStore) Set(terms []string) (protocol.DictionaryPayload, error
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if err := os.WriteFile(s.path, raw, 0o644); err != nil {
-		return payload, err
+	if s.dbStore != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		updatedTS, err := s.dbStore.SetDictionary(ctx, clean)
+		cancel()
+		if err != nil {
+			return payload, err
+		}
+		payload.UpdatedTS = updatedTS
 	}
+	_ = os.WriteFile(s.path, raw, 0o644)
 	s.data = payload
 	return payload, nil
 }
