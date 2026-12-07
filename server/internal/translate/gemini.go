@@ -104,11 +104,22 @@ func (g *GeminiTranslator) TranslateStream(ctx context.Context, req Request, onT
 		return "", err
 	}
 
-	endpoint := fmt.Sprintf(
-		"https://generativelanguage.googleapis.com/v1beta/models/%s:streamGenerateContent?alt=sse&key=%s",
-		g.model,
-		g.apiKey,
-	)
+	var endpoint string
+	if strings.HasPrefix(g.apiKey, "AQ.") {
+		// Google Vertex AI Express Mode API key
+		endpoint = fmt.Sprintf(
+			"https://aiplatform.googleapis.com/v1/publishers/google/models/%s:streamGenerateContent?alt=sse&key=%s",
+			g.model,
+			g.apiKey,
+		)
+	} else {
+		// Google AI Studio API key
+		endpoint = fmt.Sprintf(
+			"https://generativelanguage.googleapis.com/v1beta/models/%s:streamGenerateContent?alt=sse&key=%s",
+			g.model,
+			g.apiKey,
+		)
+	}
 
 	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
 	if err != nil {
