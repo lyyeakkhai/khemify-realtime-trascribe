@@ -36,6 +36,20 @@ func main() {
 
 	var asrProv asr.Provider
 	switch cfg.ASRProvider {
+	case "gemini":
+		if cfg.GeminiAPIKey == "" {
+			log.Printf("[boot] ASR_PROVIDER=gemini requested but GEMINI_API_KEY is empty; falling back to mock ASR")
+			asrProv = asr.NewMockProvider()
+		} else {
+			asrProv = asr.NewGeminiAudioProvider(cfg.GeminiAPIKey, cfg.GeminiASRModel)
+		}
+	case "gemini-live":
+		if cfg.GeminiAPIKey == "" {
+			log.Printf("[boot] ASR_PROVIDER=gemini-live requested but GEMINI_API_KEY is empty; falling back to mock ASR")
+			asrProv = asr.NewMockProvider()
+		} else {
+			asrProv = asr.NewGeminiLiveProvider(cfg.GeminiAPIKey, cfg.GeminiLiveModel)
+		}
 	case "veaja", "veaja-v3":
 		asrProv = asr.NewVeajaProvider(cfg.VeajaWSURL)
 	case "smean":
@@ -45,8 +59,15 @@ func main() {
 		} else {
 			asrProv = asr.NewSmeanProvider(cfg.SmeanWSURL, cfg.SmeanAPIKey)
 		}
-	default:
+	case "mock":
 		asrProv = asr.NewMockProvider()
+	default:
+		// "auto": automatically use real Gemini voice ASR whenever GEMINI_API_KEY is set!
+		if cfg.GeminiAPIKey != "" {
+			asrProv = asr.NewGeminiAudioProvider(cfg.GeminiAPIKey, cfg.GeminiASRModel)
+		} else {
+			asrProv = asr.NewMockProvider()
+		}
 	}
 
 	var tr translate.Translator

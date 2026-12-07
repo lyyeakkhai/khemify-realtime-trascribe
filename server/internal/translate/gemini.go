@@ -22,7 +22,7 @@ type GeminiTranslator struct {
 
 func NewGeminiTranslator(apiKey, model string) *GeminiTranslator {
 	if strings.TrimSpace(model) == "" {
-		model = "gemini-2.5-flash-lite"
+		model = "gemini-3.5-flash-lite"
 	}
 	return &GeminiTranslator{
 		apiKey: strings.TrimSpace(apiKey),
@@ -104,22 +104,11 @@ func (g *GeminiTranslator) TranslateStream(ctx context.Context, req Request, onT
 		return "", err
 	}
 
-	var endpoint string
-	if strings.HasPrefix(g.apiKey, "AQ.") {
-		// Google Vertex AI Express Mode API key
-		endpoint = fmt.Sprintf(
-			"https://aiplatform.googleapis.com/v1/publishers/google/models/%s:streamGenerateContent?alt=sse&key=%s",
-			g.model,
-			g.apiKey,
-		)
-	} else {
-		// Google AI Studio API key
-		endpoint = fmt.Sprintf(
-			"https://generativelanguage.googleapis.com/v1beta/models/%s:streamGenerateContent?alt=sse&key=%s",
-			g.model,
-			g.apiKey,
-		)
-	}
+	endpoint := fmt.Sprintf(
+		"https://generativelanguage.googleapis.com/v1beta/models/%s:streamGenerateContent?alt=sse&key=%s",
+		g.model,
+		g.apiKey,
+	)
 
 	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
 	if err != nil {

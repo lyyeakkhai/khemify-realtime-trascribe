@@ -13,10 +13,12 @@ type Config struct {
 	DataDir     string
 	CORSOrigins []string
 
-	ASRProvider string
-	SmeanWSURL  string
-	SmeanAPIKey string
-	VeajaWSURL  string
+	ASRProvider    string
+	SmeanWSURL     string
+	SmeanAPIKey    string
+	VeajaWSURL     string
+	GeminiASRModel string
+	GeminiLiveModel string
 
 	TranslatorProvider string
 	GeminiAPIKey       string
@@ -50,14 +52,16 @@ func Load() Config {
 		DataDir:     getEnv("DATA_DIR", "./data"),
 		CORSOrigins: origins,
 
-		ASRProvider: strings.ToLower(getEnv("ASR_PROVIDER", "mock")),
-		SmeanWSURL:  getEnv("SMEAN_WS_URL", ""),
-		SmeanAPIKey: getEnv("SMEAN_API_KEY", ""),
-		VeajaWSURL:  getEnv("VEAJA_WS_URL", "ws://127.0.0.1:8090/ws/stream"),
+		ASRProvider:     strings.ToLower(getEnv("ASR_PROVIDER", "auto")),
+		SmeanWSURL:      getEnv("SMEAN_WS_URL", ""),
+		SmeanAPIKey:     getEnv("SMEAN_API_KEY", ""),
+		VeajaWSURL:      getEnv("VEAJA_WS_URL", "ws://127.0.0.1:8090/ws/stream"),
+		GeminiASRModel:  getEnv("GEMINI_ASR_MODEL", "gemini-3.5-flash-lite"),
+		GeminiLiveModel: getEnv("GEMINI_LIVE_MODEL", "gemini-3.5-transcribe-live"),
 
 		TranslatorProvider: strings.ToLower(getEnv("TRANSLATOR_PROVIDER", "gemini")),
 		GeminiAPIKey:       getEnv("GEMINI_API_KEY", ""),
-		GeminiModel:        getEnv("GEMINI_MODEL", "gemini-2.5-flash-lite"),
+		GeminiModel:        getEnv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
 
 		VADEnabled:     getEnvBool("VAD_ENABLED", false),
 		VADThresholdDB: getEnvFloat("VAD_THRESHOLD_DB", -42.0),
