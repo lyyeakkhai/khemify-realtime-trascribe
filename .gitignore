@@ -1,0 +1,32 @@
+# OS & Editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+!server/.env.example
+!frontend/.env.example
+
+# Go Server & Runtime Data
+server/bin/
+server/data/
+
+# Python / Veaja ASR Sidecar
+server/asr_veaja/.venv/
+server/asr_veaja/__pycache__/
+**/__pycache__/
+*.pyc
+
+# Next.js Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/tsconfig.tsbuildinfo
+
+# Local Design Scratch
+.impeccable/
+frontend/.impeccable/

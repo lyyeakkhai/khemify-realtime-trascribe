@@ -1,0 +1,11 @@
+[project]
+name = "khemify-veaja-asr"
+version = "0.1.0"
+description = "Local WebSocket streaming ASR sidecar for Veaja ASR v3 (CTranslate2)"
+requires-python = ">=3.11"
+dependencies = [
+    "faster-whisper>=1.1.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "numpy>=1.26.0",
+]

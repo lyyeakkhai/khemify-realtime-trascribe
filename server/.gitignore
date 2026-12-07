@@ -1,0 +1,6 @@
+bin/
+data/
+.env
+asr_veaja/.venv/
+asr_veaja/__pycache__/
+

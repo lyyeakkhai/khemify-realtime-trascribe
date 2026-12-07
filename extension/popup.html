@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Khemify Live</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="hdr">
+      <div class="brand">
+        <img src="icons/icon-48.png" alt="Khemify" width="26" height="26" class="logo">
+        <div>
+          <div class="title">Khemify Live</div>
+          <div class="sub">Google Meet Captions</div>
+        </div>
+      </div>
+      <span id="status-pill" class="pill">Ready</span>
+    </header>
+
+    <div id="meet-warning" class="notice hidden">
+      Open a <strong>meet.google.com</strong> call tab first, then click Start Live Captions.
+    </div>
+
+    <div class="field">
+      <label for="room-id">Meeting room ID</label>
+      <input id="room-id" type="text" placeholder="abc-defg-hij" spellcheck="false">
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="source-lang">Spoken</label>
+        <select id="source-lang">
+          <option value="km-en">Khmer + English</option>
+          <option value="km">Khmer only</option>
+          <option value="en">English only</option>
+          <option value="auto">Auto-detect</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="target-lang">Subtitles</label>
+        <select id="target-lang">
+          <option value="en">English</option>
+          <option value="km">Khmer</option>
+          <option value="zh">Chinese</option>
+          <option value="same">Same (Transcribe)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="api-url">Khemify Gateway URL</label>
+      <input id="api-url" type="url" value="http://localhost:8080">
+    </div>
+
+    <label class="check">
+      <input id="include-mic" type="checkbox" checked>
+      <span>Also capture my microphone (if permitted)</span>
+    </label>
+
+    <div class="actions">
+      <button id="start-btn" type="button" class="btn btn-gold">Start live captions</button>
+      <button id="stop-btn" type="button" class="btn btn-danger hidden">Stop &amp; save .srt</button>
+    </div>
+
+    <div id="error-box" class="error hidden"></div>
+
+    <footer class="foot">
+      <a id="open-dashboard" href="http://localhost:3030" target="_blank" rel="noreferrer">Open Dashboard</a>
+      <a id="download-srt" href="#" target="_blank" rel="noreferrer" class="hidden">Download .srt</a>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

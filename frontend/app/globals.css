@@ -1,0 +1,313 @@
+@import "tailwindcss";
+
+:root {
+  /* Khemify Daylight Brand Studio (Operate Surfaces: / and /capture) */
+  --desk-vellum: #F6F2FC;          /* Soft Khemify Day sidebar ground */
+  --desk-stone: #FBF8FF;           /* Khemify Day surface card tint */
+  --desk-nav-hover: #ECE3FA;       /* Active/hover sidebar pill */
+  --desk-transport: #FBF8FF;
+  --desk-white: #FFFFFF;
+  --desk-rule: #E6DCF5;            /* Khemify Day hairline */
+  --desk-rule-strong: #D2C2EC;     /* Input & control borders */
+
+  --desk-ink: #1E0240;             /* Khemify Day ink (17.5:1 on white) */
+  --desk-muted: #5B4A78;           /* Khemify Day muted (7.4:1 on white) */
+  --desk-subtle: #7B6B99;          /* Timestamps & captions */
+
+  /* Khemify Night Brand Anchor (Featured Banner & Native Logo Ground) */
+  --desk-header: #1E0240;          /* Exact Night ground for seamless mark-night.png */
+  --desk-header-border: #3A1A66;
+  --desk-header-ink: #F6F0FF;
+  --desk-header-muted: #C6B4E2;
+
+  /* Khemify Signature Brand Colours */
+  --desk-violet: #8F38F6;          /* Primary brand violet (5.2:1 with white) */
+  --desk-violet-deep: #6A16D8;     /* Deep violet: active states, icons, Day text (7.4:1) */
+  --desk-violet-hover: #7B25E6;
+  --desk-violet-active: #5A11BA;
+  --desk-gold: #F2B84B;            /* Signature gold CTA & Night accents */
+  --desk-gold-hover: #E8AB3B;
+  --desk-brass: #F2B84B;
+
+  /* Live Signal States */
+  --desk-green: #16A34A;
+  --desk-green-header: #4ADE80;
+  --desk-amber: #D97706;
+  --desk-amber-bg: #FEF3C7;
+  --desk-amber-ink: #92400E;
+  --desk-red: #DC2626;
+  --desk-red-hover: #B91C1C;
+
+  /* Optical Stage (/screen fullscreen & overlay + recessed /capture preview) */
+  --stage-bg: #0B0D10;
+  --stage-recessed: #111317;
+  --stage-plate: rgba(11, 13, 16, 0.86);
+  --stage-plate-border: rgba(255, 255, 255, 0.09);
+  --stage-pill-bg: rgba(255, 255, 255, 0.06);
+  --stage-pill-border: rgba(255, 255, 255, 0.12);
+  --stage-primary: #F5F7FA;
+  --stage-secondary: #9CA3AF;
+  --stage-previous: rgba(245, 247, 250, 0.34);
+
+  /* Compat aliases used by /screen stage */
+  --kh-signal-green: #22C55E;
+  --kh-gold-400: #F2B84B;
+  --kh-hairline: #E6DCF5;
+
+  /* Typography Families */
+  --font-brand: var(--font-inter), "Inter", var(--font-kantumruy), "Kantumruy Pro", "Noto Sans Khmer", system-ui, sans-serif;
+  --font-serif-display: var(--font-editorial), "Source Serif 4", Georgia, serif;
+  --font-stage-latin: var(--font-inter), "Inter", var(--font-kantumruy), system-ui, sans-serif;
+  --font-stage-khmer: var(--font-kantumruy), "Kantumruy Pro", "Noto Sans Khmer", system-ui, sans-serif;
+  --font-telemetry: var(--font-mono-code), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii */
+  --desk-radius-sm: 8px;
+  --desk-radius-md: 10px;
+  --desk-radius-lg: 14px;
+}
+
+@theme inline {
+  --font-sans: var(--font-brand);
+  --font-mono: var(--font-telemetry);
+}
+
+html,
+body {
+  overflow-x: clip;
+  background-color: var(--desk-vellum);
+  color: var(--desk-ink);
+  font-family: var(--font-brand);
+  font-size: 15px;
+  line-height: 24px;
+}
+
+html.khemify-stage,
+body.khemify-stage {
+  background-color: var(--stage-bg);
+  color: var(--stage-primary);
+}
+
+html.khemify-overlay,
+body.khemify-overlay {
+  background-color: transparent !important;
+  color: var(--stage-primary);
+}
+
+/* Browser Surface Theming */
+::selection {
+  background-color: var(--desk-violet);
+  color: #FFFFFF;
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--desk-violet-deep);
+}
+
+:focus-visible {
+  outline: 2px solid var(--desk-violet);
+  outline-offset: 2px;
+}
+
+/* Subtle Khemify Day Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--desk-rule-strong);
+  border-radius: 4px;
+}
+
+.font-editorial {
+  font-family: var(--font-serif-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.kh-tabular {
+  font-family: var(--font-telemetry);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Inputs & Buttons */
+.desk-input {
+  background-color: var(--desk-white);
+  border: 1px solid var(--desk-rule-strong);
+  border-radius: var(--desk-radius-sm);
+  color: var(--desk-ink);
+  font-family: var(--font-stage-khmer);
+  line-height: 28px;
+  min-height: 44px;
+  transition: border-color 120ms ease-out;
+}
+
+.desk-input::placeholder {
+  color: var(--desk-subtle);
+}
+
+.desk-input:hover:not(:disabled) {
+  border-color: #B69CE0;
+}
+
+.desk-input:focus {
+  border-color: var(--desk-violet-deep);
+  outline: none;
+}
+
+.desk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--desk-radius-sm);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 110ms ease-out, border-color 110ms ease-out, color 110ms ease-out, transform 60ms ease-out;
+}
+
+.desk-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.desk-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Signature Khemify Gold CTA with deep Night hairline */
+.desk-btn-gold {
+  background-color: var(--desk-gold);
+  color: var(--desk-ink);
+  border: 1px solid var(--desk-ink);
+}
+
+.desk-btn-gold:hover:not(:disabled) {
+  background-color: var(--desk-gold-hover);
+}
+
+/* Primary Khemify Brand Violet CTA */
+.desk-btn-primary {
+  background-color: var(--desk-violet-deep);
+  color: #FFFFFF;
+  border: 1px solid transparent;
+}
+
+.desk-btn-primary:hover:not(:disabled) {
+  background-color: var(--desk-violet);
+}
+
+.desk-btn-primary:active:not(:disabled) {
+  background-color: var(--desk-violet-active);
+}
+
+/* Deep Khemify Night Action */
+.desk-btn-ink {
+  background-color: var(--desk-ink);
+  color: #FFFFFF;
+  border: 1px solid transparent;
+}
+
+.desk-btn-ink:hover:not(:disabled) {
+  background-color: #320966;
+}
+
+.desk-btn-outline {
+  background-color: var(--desk-white);
+  color: var(--desk-ink);
+  border: 1px solid var(--desk-rule-strong);
+}
+
+.desk-btn-outline:hover:not(:disabled) {
+  background-color: var(--desk-vellum);
+  border-color: #B69CE0;
+}
+
+.desk-btn-danger {
+  background-color: var(--desk-red);
+  color: #FFFFFF;
+  border: 1px solid transparent;
+}
+
+.desk-btn-danger:hover:not(:disabled) {
+  background-color: var(--desk-red-hover);
+}
+
+/* Wispr-style Micro Waveform Bars (GPU scaleY only) */
+@keyframes khemify-wave-1 {
+  0%, 100% { transform: scaleY(0.28); }
+  50% { transform: scaleY(0.92); }
+}
+
+@keyframes khemify-wave-2 {
+  0%, 100% { transform: scaleY(0.45); }
+  45% { transform: scaleY(1.0); }
+  75% { transform: scaleY(0.32); }
+}
+
+@keyframes khemify-wave-3 {
+  0%, 100% { transform: scaleY(0.30); }
+  35% { transform: scaleY(0.84); }
+  70% { transform: scaleY(0.40); }
+}
+
+@keyframes khemify-wave-4 {
+  0%, 100% { transform: scaleY(0.38); }
+  60% { transform: scaleY(0.76); }
+}
+
+.wave-bar {
+  width: 2px;
+  height: 12px;
+  border-radius: 999px;
+  transform-origin: center bottom;
+  will-change: transform;
+  transition: transform 160ms ease-out, background-color 160ms ease-out;
+}
+
+.wave-bar-live-1 { animation: khemify-wave-1 920ms ease-in-out infinite; }
+.wave-bar-live-2 { animation: khemify-wave-2 780ms ease-in-out infinite 120ms; }
+.wave-bar-live-3 { animation: khemify-wave-3 860ms ease-in-out infinite 240ms; }
+.wave-bar-live-4 { animation: khemify-wave-4 980ms ease-in-out infinite 80ms; }
+
+.wave-bar-idle-1 { transform: scaleY(0.28); }
+.wave-bar-idle-2 { transform: scaleY(0.42); }
+.wave-bar-idle-3 { transform: scaleY(0.34); }
+.wave-bar-idle-4 { transform: scaleY(0.26); }
+
+/* Stage Subtitle Transitions */
+.stage-subtitle-line {
+  transition: opacity 140ms ease-out, transform 160ms cubic-bezier(0.2, 0, 0, 1);
+  overflow-wrap: break-word;
+  word-break: normal;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave-bar-live-1,
+  .wave-bar-live-2,
+  .wave-bar-live-3,
+  .wave-bar-live-4 {
+    animation: none;
+    transform: scaleY(0.55);
+  }
+
+  .stage-subtitle-line {
+    transition: opacity 80ms linear;
+  }
+
+  .desk-btn {
+    transition: none;
+  }
+}

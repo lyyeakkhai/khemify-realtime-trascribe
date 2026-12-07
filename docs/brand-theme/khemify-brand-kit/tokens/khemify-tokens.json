@@ -1,0 +1,67 @@
+{
+  "name": "Khemify",
+  "version": 1,
+  "meta": { "source": "Khemify logo (khemify-logo-night.png), colours sampled from the artwork, 2026-12-01" },
+  "color": {
+    "themes": [
+      { "id": "dark", "name": "Night" },
+      { "id": "light", "name": "Day" }
+    ],
+    "tokens": [
+      { "name": "surface", "value": { "dark": "#1E0240", "light": "#FBF8FF" }, "usage": "Page background. Night (#1E0240) is the logo's own ground and the default Khemify surface." },
+      { "name": "surface-raised", "value": { "dark": "#2A0656", "light": "#FFFFFF" }, "usage": "Cards, panels and slide content boxes sitting on surface." },
+      { "name": "hairline", "value": { "dark": "#3A1A66", "light": "#E6DCF5" }, "usage": "Dividers and card borders on surface or surface-raised." },
+      { "name": "ink", "value": { "dark": "#F6F0FF", "light": "#1E0240" }, "usage": "Body text and headings on surface (16.5:1 Night, 17.5:1 Day)." },
+      { "name": "muted", "value": { "dark": "#B9A6D6", "light": "#5B4A78" }, "usage": "Secondary text, captions, taglines on surface (8.3:1 Night, 7.4:1 Day)." },
+      { "name": "violet-300", "value": { "dark": "#B45AF5", "light": "#B45AF5" }, "usage": "Highlight violet from the wordmark's top. Links and accents on Night (5.0:1); decoration only on Day." },
+      { "name": "violet-500", "value": { "dark": "#8F38F6", "light": "#8F38F6" }, "usage": "Primary brand violet, the wordmark colour. Buttons and large fills; white text on it passes (5.2:1). As text on Night use only at 24px+ (3.6:1)." },
+      { "name": "violet-700", "value": { "dark": "#6A16D8", "light": "#6A16D8" }, "usage": "Deep violet from the emblem shadows. Pressed states, secondary blocks; text colour on Day (7.4:1)." },
+      { "name": "gold-200", "value": { "dark": "#FCD89A", "light": "#FCD89A" }, "usage": "Pale gold highlight from the emblem. Tints and soft backgrounds behind Night text." },
+      { "name": "gold-400", "value": { "dark": "#F2B84B", "light": "#F2B84B" }, "usage": "Signature gold of the flame, the K and the tagline. Accent text and icons on Night (10.3:1); Night text on gold also passes. Never as text on Day." },
+      { "name": "gold-600", "value": { "dark": "#CE7829", "light": "#CE7829" }, "usage": "Amber shadow of the gold. Gradient-free depth in illustrations and charts; not for text." },
+      { "name": "brand", "value": "{violet-500}", "usage": "Alias: the one primary brand colour." },
+      { "name": "accent", "value": "{gold-400}", "usage": "Alias: the one accent colour. Use sparingly, as the logo does." }
+    ]
+  },
+  "type": {
+    "fonts": [],
+    "families": {
+      "sans": "\"Kantumruy Pro\", \"Noto Sans Khmer\", \"Noto Sans SC\", system-ui, sans-serif"
+    },
+    "groups": [
+      {
+        "name": "Display",
+        "family": "sans",
+        "styles": [
+          { "name": "display", "fontSize": "56px", "lineHeight": "60px", "fontWeight": 700 },
+          { "name": "h1", "fontSize": "36px", "lineHeight": "44px", "fontWeight": 700 },
+          { "name": "h2", "fontSize": "24px", "lineHeight": "32px", "fontWeight": 600 }
+        ]
+      },
+      {
+        "name": "Text",
+        "family": "sans",
+        "styles": [
+          { "name": "body", "fontSize": "16px", "lineHeight": "28px", "fontWeight": 400 },
+          { "name": "small", "fontSize": "14px", "lineHeight": "24px", "fontWeight": 400 },
+          { "name": "eyebrow", "fontSize": "12px", "lineHeight": "16px", "fontWeight": 600 }
+        ]
+      }
+    ]
+  },
+  "spacing": {
+    "tokens": [
+      { "name": "space-2", "value": "8px", "usage": "Gap between icon and label, tight stacks." },
+      { "name": "space-4", "value": "16px", "usage": "Card padding on mobile, gaps between paragraphs." },
+      { "name": "space-6", "value": "24px", "usage": "Card padding on desktop, gaps between cards." },
+      { "name": "space-10", "value": "40px", "usage": "Section padding, slide margins, logo clear space at small sizes." }
+    ]
+  },
+  "radius": {
+    "tokens": [
+      { "name": "radius-sm", "value": "6px", "usage": "Inputs, tags." },
+      { "name": "radius-md", "value": "12px", "usage": "Buttons, cards, colour blocks." },
+      { "name": "radius-pill", "value": "999px", "usage": "Pills, chips and avatar discs, echoing the logo's round swirl." }
+    ]
+  }
+}

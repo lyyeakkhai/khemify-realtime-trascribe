@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khemify UI brand guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens/khemify.css">
+<style>
+  .wrap { max-width: 1040px; margin: 0 auto; padding: var(--kh-space-10) var(--kh-space-6); display: flex; flex-direction: column; gap: 56px; }
+  section { display: flex; flex-direction: column; gap: var(--kh-space-6); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--kh-space-4); }
+  .sw { border-radius: var(--kh-radius-md); overflow: hidden; border: 1px solid var(--kh-hairline); background: var(--kh-surface-raised); }
+  .sw div:first-child { height: 84px; }
+  .sw div:last-child { padding: 10px 12px; font: var(--kh-small); }
+  .sw b { display: block; }
+  .muted { color: var(--kh-muted); }
+  code { font-family: ui-monospace, monospace; font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; font: var(--kh-small); }
+  td, th { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--kh-hairline); vertical-align: top; }
+  .row { display: flex; flex-wrap: wrap; gap: var(--kh-space-4); align-items: center; }
+  .rule { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--kh-space-4); }
+  .do { border-top: 3px solid #4ADE80; } .dont { border-top: 3px solid #F87171; }
+  img { max-width: 100%; display: block; border-radius: var(--kh-radius-md); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header style="display:flex; flex-direction:column; gap:16px">
+    <img src="logos/khemify-logo-night.png" alt="Khemify logo: AI automation, crafted for Cambodian business" style="max-width:520px">
+    <span class="kh-eyebrow">UI brand guide · for developers</span>
+    <h1 style="font: var(--kh-display)">Night violet and gold, rooted in Cambodia</h1>
+    <p class="muted" style="margin:0; max-width:680px">Everything here is also in <code>tokens/khemify.css</code>, <code>tokens/tailwind.config.js</code> and <code>tokens/khemify-tokens.json</code>. Use the tokens, not hand-picked hex values. Night (dark) is the default theme; Day (light) is for long documents and forms.</p>
+  </header>
+
+  <section>
+    <h2>1. Colour</h2>
+    <p class="muted" style="margin:0">Weight: mostly Night surface, violet for brand moments, gold sparingly, as the logo uses it.</p>
+    <div class="grid">
+      <div class="sw"><div style="background:#1E0240"></div><div><b>surface · Night</b><code>#1E0240</code><br><span class="muted">Page background (default)</span></div></div>
+      <div class="sw"><div style="background:#2A0656"></div><div><b>surface-raised</b><code>#2A0656</code><br><span class="muted">Cards and panels</span></div></div>
+      <div class="sw"><div style="background:#3A1A66"></div><div><b>hairline</b><code>#3A1A66</code><br><span class="muted">Borders, dividers</span></div></div>
+      <div class="sw"><div style="background:#F6F0FF"></div><div><b>ink</b><code>#F6F0FF</code><br><span class="muted">Text on Night</span></div></div>
+      <div class="sw"><div style="background:#B9A6D6"></div><div><b>muted</b><code>#B9A6D6</code><br><span class="muted">Secondary text</span></div></div>
+      <div class="sw"><div style="background:#8F38F6"></div><div><b>violet-500 · brand</b><code>#8F38F6</code><br><span class="muted">Buttons, large fills</span></div></div>
+      <div class="sw"><div style="background:#B45AF5"></div><div><b>violet-300</b><code>#B45AF5</code><br><span class="muted">Links on Night</span></div></div>
+      <div class="sw"><div style="background:#6A16D8"></div><div><b>violet-700</b><code>#6A16D8</code><br><span class="muted">Pressed; violet text on Day</span></div></div>
+      <div class="sw"><div style="background:#F2B84B"></div><div><b>gold-400 · accent</b><code>#F2B84B</code><br><span class="muted">Key numbers, icons, one CTA</span></div></div>
+      <div class="sw"><div style="background:#FCD89A"></div><div><b>gold-200</b><code>#FCD89A</code><br><span class="muted">Soft tints</span></div></div>
+      <div class="sw"><div style="background:#CE7829"></div><div><b>gold-600</b><code>#CE7829</code><br><span class="muted">Charts only, never text</span></div></div>
+    </div>
+    <table>
+      <tr><th>Day theme token</th><th>Value</th></tr>
+      <tr><td>surface / surface-raised</td><td><code>#FBF8FF</code> / <code>#FFFFFF</code></td></tr>
+      <tr><td>hairline</td><td><code>#E6DCF5</code></td></tr>
+      <tr><td>ink / muted</td><td><code>#1E0240</code> / <code>#5B4A78</code></td></tr>
+    </table>
+    <div class="rule">
+      <div class="kh-card do"><b>Do</b><br><span class="muted">White text on violet-500 buttons (5.2:1). Gold text and icons on Night only. Violet-500 as text only at 24px and above.</span></div>
+      <div class="kh-card dont"><b>Don't</b><br><span class="muted">Gold text on Day backgrounds. Gradients or glows behind UI. Blue-to-purple gradients.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Typography</h2>
+    <p class="muted" style="margin:0">One family for English and Khmer: <b>Kantumruy Pro</b> (Google Fonts). Chinese falls back to Noto Sans SC.</p>
+    <div class="kh-card" style="display:flex; flex-direction:column; gap:14px">
+      <div style="font: var(--kh-display)">Display 56/60 Bold</div>
+      <div style="font: var(--kh-h1)">Heading 1 · 36/44 Bold</div>
+      <div style="font: var(--kh-h2)">Heading 2 · 24/32 Semibold</div>
+      <div style="font: var(--kh-body)">Body 16/28. Answers customers in Khmer, English and Chinese, 24/7.</div>
+      <div style="font: var(--kh-body)" lang="km">AI សម្រាប់អាជីវកម្មកម្ពុជា · ឆ្លើយតបអតិថិជនបានគ្រប់ពេល</div>
+      <div style="font: var(--kh-small)" class="muted">Small 14/24 · captions and table text</div>
+      <div class="kh-eyebrow">Eyebrow · 12/16 · uppercase · 0.2em</div>
+    </div>
+    <p class="muted" style="margin:0">Keep body line height at 28px: Khmer stacks subscript letters below the line and clips if it is tightened.</p>
+  </section>
+
+  <section>
+    <h2>3. Components</h2>
+    <div class="row">
+      <button class="kh-button">Book a demo</button>
+      <button class="kh-button kh-button--accent">Start free audit</button>
+      <span class="kh-chip">Telegram</span><span class="kh-chip">Khmer · English</span>
+    </div>
+    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr))">
+      <div class="kh-card" style="display:flex; flex-direction:column; gap:8px">
+        <span class="kh-eyebrow">Card</span>
+        <b style="font: var(--kh-h2)">Lead verification</b>
+        <span class="muted">surface-raised, 1px hairline border, radius-md 12px, padding space-6 24px.</span>
+      </div>
+      <div class="kh-card" style="display:flex; flex-direction:column; gap:8px">
+        <span class="kh-eyebrow">Key number</span>
+        <b style="font: var(--kh-display); color: var(--kh-accent)">24/7</b>
+        <span class="muted">Gold for the one number that matters on the screen.</span>
+      </div>
+    </div>
+    <table>
+      <tr><th>Token</th><th>Value</th><th>Use</th></tr>
+      <tr><td><code>space-2 / 4 / 6 / 10</code></td><td>8 / 16 / 24 / 40px</td><td>Icon gaps / mobile padding / desktop padding / sections</td></tr>
+      <tr><td><code>radius-sm / md / pill</code></td><td>6 / 12 / 999px</td><td>Inputs / buttons and cards / chips and avatars</td></tr>
+      <tr><td>Touch targets</td><td>44px min</td><td>All buttons and tappable rows</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>4. Logo files</h2>
+    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))">
+      <div class="kh-card"><img src="logos/khemify-logo-night.png" alt="Full logo"><p class="muted" style="margin:8px 0 0">Full lockup · headers, covers, login screen</p></div>
+      <div class="kh-card"><img src="logos/khemify-mark-night.png" alt="Emblem" style="max-height:160px"><p class="muted" style="margin:8px 0 0">Emblem · nav bar, chat avatar</p></div>
+      <div class="kh-card"><img src="logos/khemify-app-icon-512.png" alt="App icon" style="max-height:160px"><p class="muted" style="margin:8px 0 0">App icon 512px · Telegram bot photo, PWA</p></div>
+      <div class="kh-card"><img src="logos/favicon-64.png" alt="Favicon" style="width:64px"><p class="muted" style="margin:8px 0 0">Favicon 64px</p></div>
+    </div>
+    <div class="rule">
+      <div class="kh-card do"><b>Do</b><br><span class="muted">Place logos on Night surface (#1E0240) so their backgrounds blend. Keep clear space of at least the height of the "K", or 40px at small sizes.</span></div>
+      <div class="kh-card dont"><b>Don't</b><br><span class="muted">Put these PNGs on white, light or photo backgrounds; stretch, recolour or redraw the mark; crop the taglines off the full logo.</span></div>
+    </div>
+    <p class="muted" style="margin:0">Still to come: SVG and transparent-background versions. Until then, on Day screens place the logo inside a Night block.</p>
+  </section>
+
+  <section>
+    <h2>5. Voice in the UI</h2>
+    <ul style="margin:0; padding-left:20px" class="muted">
+      <li>Plain and concrete: "Answers customers in Khmer, English and Chinese, 24/7", not "revolutionary AI".</li>
+      <li>English headline, Khmer subline where it helps.</li>
+      <li>No emoji, no stock robots, no gradients. Icons: thin line icons; circuit lines in gold with ring nodes as dividers.</li>
+    </ul>
+  </section>
+
+</div>
+</body>
+</html>
