@@ -261,7 +261,9 @@ export function formatLanguageRouteCompact(source: SourceLang, target: TargetLan
 }
 
 export function getApiBaseUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
+  const configured = (
+    process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE
+  )?.trim();
   if (configured) {
     return configured.replace(/\/+$/, "");
   }
@@ -274,9 +276,17 @@ export function getApiBaseUrl(): string {
 }
 
 export function getWsBaseUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_WS_URL?.trim();
+  const configured = (
+    process.env.NEXT_PUBLIC_WS_URL || process.env.NEXT_PUBLIC_WS_BASE
+  )?.trim();
   if (configured) {
     return configured.replace(/\/+$/, "");
+  }
+  const apiUrl = (
+    process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE
+  )?.trim();
+  if (apiUrl) {
+    return apiUrl.replace(/^https:/i, "wss:").replace(/^http:/i, "ws:").replace(/\/+$/, "");
   }
   if (typeof window !== "undefined") {
     const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
